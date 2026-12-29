@@ -53,8 +53,8 @@ a.btn{display:inline-block;margin-top:14px;padding:11px 18px;border-radius:9px;b
       if (!/^https:\/\//.test(url)) throw 0;
       return alive(url).then(function (ok) {
         if (ok) { msg.textContent = 'Server aktif. Mengarahkan…'; link(url + '/', 'Buka Auto Clipper'); location.replace(url + '/'); return; }
-        msg.textContent = 'Server sedang dipulihkan. Halaman ini akan mencoba lagi otomatis (percobaan ' + tries + ').';
-        link(url + '/', 'Coba buka langsung');
+        msg.textContent = 'Server sedang dipulihkan. Halaman ini akan mencoba lagi otomatis (percobaan ' + tries + '). Biarkan halaman ini terbuka.';
+        act.textContent = '';
         setTimeout(attempt, 20000);
       });
     }).catch(function () {
