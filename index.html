@@ -5,64 +5,30 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Auto Clipper</title>
 <meta name="description" content="Ubah video panjang jadi klip pendek siap upload.">
+<meta http-equiv="refresh" content="4;url=https://autoclipper-434.pages.dev/">
 <style>
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b0c10;color:#e8e6e3;
 font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:24px;box-sizing:border-box}
 .box{width:min(440px,100%);background:#14161c;border:1px solid #262a33;border-radius:14px;padding:28px;text-align:center}
 h1{font-size:22px;margin:0 0 6px}p{color:#9aa0a6;margin:8px 0}
-.spin{width:34px;height:34px;border:3px solid #333845;border-top-color:#f97316;border-radius:50%;margin:18px auto;animation:s 1s linear infinite}
-@keyframes s{to{transform:rotate(360deg)}}
 a.btn{display:inline-block;margin-top:14px;padding:11px 18px;border-radius:9px;background:#f97316;color:#111;font-weight:700;text-decoration:none}
-.small{font-size:12px;color:#6b7178;margin-top:16px}
 </style>
 </head>
 <body>
 <div class="box">
   <h1>Auto Clipper</h1>
-  <div class="spin" id="spin"></div>
-  <p id="msg">Menghubungkan ke server…</p>
-  <div id="act"></div>
-  <div class="small">Simpan halaman ini (bookmark). Alamat ini selalu mengarah ke server yang sedang aktif.</div>
+  <p>Mengarahkan ke aplikasi…</p>
+  <a class="btn" id="go" href="https://autoclipper-434.pages.dev/">Buka Auto Clipper</a>
 </div>
 <script>
 (function () {
-  var REPO = 'Lwrance13/autoclipper';
-  var msg = document.getElementById('msg'), act = document.getElementById('act');
-  var tries = 0;
-
-  function getUrl() {
-    // API GitHub tidak di-cache CDN, jadi alamat baru langsung terbaca; url.json sebagai cadangan.
-    return fetch('https://api.github.com/repos/' + REPO + '/contents/url.json?ref=main', { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .then(function (j) { return JSON.parse(atob(j.content.replace(/\s/g, ''))); })
-      .catch(function () { return fetch('url.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }); });
-  }
-  function alive(url) {
-    var ctl = new AbortController(); var t = setTimeout(function () { ctl.abort(); }, 8000);
-    return fetch(url + '/gw/health', { cache: 'no-store', signal: ctl.signal })
-      .then(function (r) { clearTimeout(t); return r.ok; }).catch(function () { clearTimeout(t); return false; });
-  }
-  function link(url, text) {
-    act.textContent = '';
-    var a = document.createElement('a'); a.className = 'btn'; a.href = url; a.textContent = text; act.appendChild(a);
-  }
-  function attempt() {
-    tries++;
-    getUrl().then(function (d) {
-      var url = (d && d.url || '').replace(/\/+$/, '');
-      if (!/^https:\/\//.test(url)) throw 0;
-      return alive(url).then(function (ok) {
-        if (ok) { msg.textContent = 'Server aktif. Mengarahkan…'; link(url + '/', 'Buka Auto Clipper'); location.replace(url + '/'); return; }
-        msg.textContent = 'Server sedang dipulihkan. Halaman ini akan mencoba lagi otomatis (percobaan ' + tries + '). Biarkan halaman ini terbuka.';
-        act.textContent = '';
-        setTimeout(attempt, 20000);
-      });
-    }).catch(function () {
-      msg.textContent = 'Server sedang tidak aktif. Mencoba lagi otomatis…';
-      setTimeout(attempt, 20000);
-    });
-  }
-  attempt();
+  // Alamat aplikasi dibaca dari url.json (lewat API GitHub agar tidak tertahan cache), cadangannya alamat bawaan.
+  var fallback = 'https://autoclipper-434.pages.dev';
+  function go(url) { url = (url || fallback).replace(/\/+$/, ''); document.getElementById('go').href = url + '/'; location.replace(url + '/'); }
+  fetch('https://api.github.com/repos/Lwrance13/autoclipper/contents/url.json?ref=main', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (j) { var d = JSON.parse(atob(j.content.replace(/\s/g, ''))); go(/^https:\/\//.test(d.url) ? d.url : fallback); })
+    .catch(function () { go(fallback); });
 })();
 </script>
 </body>
